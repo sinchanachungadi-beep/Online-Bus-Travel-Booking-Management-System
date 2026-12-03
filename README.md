@@ -19,9 +19,26 @@ An upgraded, full-stack Online Bus Ticket Booking Management System built on the
 - **Cancel & Permanent Delete:** Cancel bookings (status → `CANCELLED`, seats released immediately) or permanently delete records with confirmation dialogs and registered-contact verification.
 - **Manage Buses, Customers & Reports:** Full fleet CRUD, aggregated customer directory, route analytics, CSV export, and customer inquiry viewer.
 
+ # Project Live Link : https://bus-booking-app-production-2c621f06.up.railway.app/#home
+
+HOME PAGE 
+
+
 <img width="1778" height="902" alt="Screenshot 2026-12-02 213502" src="https://github.com/user-attachments/assets/b5a2ad6f-e245-4af1-b265-7184b5fdeb2a" />
+
+TICKET BOOKING CONFIRAMTION
+
 <img width="1835" height="893" alt="Screenshot 2026-12-02 213542" src="https://github.com/user-attachments/assets/19d5abb3-dbd3-4680-8c97-03295f0520eb" />
+
+RECORDS OF BOOKING
+
 <img width="1848" height="897" alt="Screenshot 2026-12-02 213631" src="https://github.com/user-attachments/assets/e820cd9b-c5f6-4a2e-884f-0ee59f56a904" />
+
+CONTANT BUS OWNER FOR HELP
+
 <img width="1881" height="735" alt="Screenshot 2026-12-03 073056" src="https://github.com/user-attachments/assets/57a02465-f8d9-4a1a-a842-bd05ddcc42f9" />
+
+BUS MANAGMENT
+
 <img width="1892" height="912" alt="Screenshot 2026-12-03 073151" src="https://github.com/user-attachments/assets/2d2ca222-64d9-41ba-8199-dc2ab01b6c01" />
 
