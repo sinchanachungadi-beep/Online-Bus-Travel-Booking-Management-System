@@ -2,7 +2,7 @@
 const CustomerModule = (() => {
   const {
     request, esc, formatINR, formatTime, formatDate, formatDateTime,
-    todayIso, showToast, openConfirm, renderSeatChassis
+    todayIso, showToast, openConfirm, renderSeatChassis, attachAlphaOnlyNameListener
   } = RouteOneApi;
 
   const state = {
@@ -134,6 +134,7 @@ const CustomerModule = (() => {
     document.getElementById("customerEditBookingForm").addEventListener("submit", saveCustomerBookingEdits);
 
     // Contact Us form
+    attachAlphaOnlyNameListener(document.getElementById("contactName"));
     document.getElementById("contactForm").addEventListener("submit", handleContactSubmit);
 
     loadCitiesAndPopularRoutes();
@@ -520,6 +521,8 @@ const CustomerModule = (() => {
       </div>
     `).join("");
 
+    paxContainer.querySelectorAll(".pax-name").forEach(attachAlphaOnlyNameListener);
+
     document.getElementById("checkoutErrorBox").classList.add("d-none");
     AppRouter.navigate("checkout");
   }
@@ -551,8 +554,8 @@ const CustomerModule = (() => {
       const age = Number(card.querySelector(".pax-age").value);
       const gender = card.querySelector(".pax-gender").value;
 
-      if (!fullName) {
-        errorBox.textContent = `Please enter full name for passenger in Seat ${seatNumber}.`;
+      if (!fullName || !/^[a-zA-Z]+$/.test(fullName)) {
+        errorBox.textContent = `Please enter a valid full name (letters only) for passenger in Seat ${seatNumber}.`;
         errorBox.classList.remove("d-none");
         return;
       }
@@ -815,6 +818,7 @@ const CustomerModule = (() => {
           <div class="col-md-3"><label class="form-label small" for="custEditSeat${i}">Seat number</label><input id="custEditSeat${i}" class="form-control" data-field="seatNumber" value="${esc(p.seatNumber)}" required maxlength="15"></div>
         </div>
       </div>`).join("");
+    document.querySelectorAll('#customerEditPassengers [data-field="fullName"]').forEach(attachAlphaOnlyNameListener);
     bootstrap.Modal.getOrCreateInstance(document.getElementById("customerEditBookingModal")).show();
   }
 
@@ -833,8 +837,8 @@ const CustomerModule = (() => {
       gender: row.querySelector('[data-field="gender"]').value,
       seatNumber: row.querySelector('[data-field="seatNumber"]').value.trim()
     }));
-    if (!journeyDate || !mobileNumber || !email || passengers.some(p => !p.fullName || !p.seatNumber || !Number.isInteger(p.age) || p.age < 1 || p.age > 120)) {
-      errorEl.textContent = "Please complete all fields with valid passenger details.";
+    if (!journeyDate || !mobileNumber || !email || passengers.some(p => !p.fullName || !/^[a-zA-Z]+$/.test(p.fullName) || !p.seatNumber || !Number.isInteger(p.age) || p.age < 1 || p.age > 120)) {
+      errorEl.textContent = "Please complete all fields with valid passenger details (letters only for names).";
       errorEl.classList.remove("d-none"); return;
     }
     const saveButton = document.getElementById("customerEditSave");
@@ -859,12 +863,18 @@ const CustomerModule = (() => {
     e.preventDefault();
     const msgBox = document.getElementById("contactStatusMsg");
     msgBox.classList.add("d-none");
+    const contactName = document.getElementById("contactName").value.trim();
+    if (!/^[a-zA-Z]+$/.test(contactName)) {
+      msgBox.className = "alert alert-danger mt-3";
+      msgBox.textContent = "Full Name must contain only letters (A-Z, a-z).";
+      return;
+    }
 
     try {
       await request("/api/v1/contact", {
         method: "POST",
         body: {
-          name: document.getElementById("contactName").value.trim(),
+          name: contactName,
           email: document.getElementById("contactFormEmail").value.trim(),
           phone: document.getElementById("contactPhone").value.trim(),
           subject: document.getElementById("contactSubject").value.trim(),

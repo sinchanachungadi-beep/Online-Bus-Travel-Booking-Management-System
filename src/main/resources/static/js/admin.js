@@ -2,7 +2,7 @@
 const AdminModule = (() => {
   const {
     request, esc, formatINR, formatTime, formatDate, formatDateTime,
-    showToast, openConfirm, renderSeatChassis
+    showToast, openConfirm, renderSeatChassis, attachAlphaOnlyNameListener
   } = RouteOneApi;
 
   const state = {
@@ -602,6 +602,7 @@ const AdminModule = (() => {
         </div>
       `;
     }).join("");
+    paxListEl.querySelectorAll(".edit-pax-name").forEach(attachAlphaOnlyNameListener);
   }
 
   async function handleSaveBookingEdit(e) {
@@ -627,6 +628,11 @@ const AdminModule = (() => {
 
     if (passengers.length === 0) {
       errEl.textContent = "Please select at least one seat.";
+      errEl.classList.remove("d-none");
+      return;
+    }
+    if (passengers.some(p => !p.fullName || !/^[a-zA-Z]+$/.test(p.fullName))) {
+      errEl.textContent = "Passenger full name must contain only letters (A-Z, a-z).";
       errEl.classList.remove("d-none");
       return;
     }

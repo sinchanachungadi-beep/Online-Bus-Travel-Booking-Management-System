@@ -185,6 +185,49 @@ const RouteOneApi = (() => {
     });
   }
 
+  // Restrict customer/passenger name fields to only small (a-z) and caps (A-Z) characters via addEventListener()
+  function attachAlphaOnlyNameListener(inputEl) {
+    if (!inputEl || inputEl.dataset.alphaListenerAttached === "true") return;
+    inputEl.dataset.alphaListenerAttached = "true";
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.length === 1 && !/^[a-zA-Z]$/.test(e.key)) {
+        e.preventDefault();
+      }
+    });
+
+    inputEl.addEventListener("beforeinput", (e) => {
+      if (e.data && /[^a-zA-Z]/.test(e.data)) {
+        e.preventDefault();
+      }
+    });
+
+    inputEl.addEventListener("paste", (e) => {
+      const text = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+      if (/[^a-zA-Z]/.test(text)) {
+        e.preventDefault();
+        const cleaned = text.replace(/[^a-zA-Z]/g, "");
+        const start = inputEl.selectionStart ?? inputEl.value.length;
+        const end = inputEl.selectionEnd ?? inputEl.value.length;
+        inputEl.value = inputEl.value.slice(0, start) + cleaned + inputEl.value.slice(end);
+        const caret = start + cleaned.length;
+        inputEl.setSelectionRange(caret, caret);
+      }
+    });
+
+    inputEl.addEventListener("input", () => {
+      const cleaned = inputEl.value.replace(/[^a-zA-Z]/g, "");
+      if (inputEl.value !== cleaned) {
+        const pos = inputEl.selectionStart ?? cleaned.length;
+        const removed = inputEl.value.length - cleaned.length;
+        inputEl.value = cleaned;
+        const nextPos = Math.max(0, pos - removed);
+        inputEl.setSelectionRange(nextPos, nextPos);
+      }
+    });
+  }
+
   return {
     request,
     esc,
@@ -195,6 +238,7 @@ const RouteOneApi = (() => {
     todayIso,
     showToast,
     openConfirm,
-    renderSeatChassis
+    renderSeatChassis,
+    attachAlphaOnlyNameListener
   };
 })();
